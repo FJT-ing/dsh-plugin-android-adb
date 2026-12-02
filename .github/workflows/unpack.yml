@@ -10,7 +10,7 @@ jobs:
       - name: Unpack source zip
         run: |
           if [ -f source.zip ]; then
-            unzip -o source.zip -d .
+            unzip -o source.zip -d . || true
             rm source.zip
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
