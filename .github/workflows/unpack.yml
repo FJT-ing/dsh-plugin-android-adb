@@ -16,5 +16,5 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A
             git commit -m "Unpack plugin source"
-            git push
+            git push origin HEAD:main
           fi
