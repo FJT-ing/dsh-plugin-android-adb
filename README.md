@@ -48,6 +48,10 @@
 
 ## 工作台
 
+工作台默认使用 H.264 实时流：插件通过 `adb exec-out screenrecord --output-format=h264` 取手机屏幕编码，交给本机 `ffmpeg` 转成 MJPEG，再以 `multipart/x-mixed-replace` 推给 DSH 页面。延迟和帧率由手机编码器、ffmpeg 解码和网络共同决定；比逐帧 `screencap` 流畅得多。
+
+依赖本机 `ffmpeg`：默认查找 `D:\\DSH\\work\\ffmpeg`，也可用环境变量 `FFMPEG_PATH` 指定 `ffmpeg.exe`。找不到时自动退回原来的 PNG 逐帧模式，不会导致工作台不可用。
+
 会话输入框下方点击「手机工作台」，右侧栏会显示：
 
 - 设备下拉框和连接状态
@@ -107,7 +111,7 @@ adb shell ime enable com.android.adbkeyboard/.AdbIME
 这个插件只负责 PC 侧的 ADB 和「手机工作台」。**首次无线配对**还需要手机上的配套 App，否则用户必须在「无线调试」页手抄配对码：
 
 - App 名：`DSH 手机连接`（包名 `com.dsh.adbpair`，版本 2.0）
-- 安装包：`D:\DSH\work\adb-pair-app\adb-pair-bridge.apk`（66,436 bytes，SHA256 `DB9F187E9FB286002A8B6C7C8563F5222156FCF6C5046494B99E3119E32DF65E`）
+- 安装包：`D:\DSH\work\adb-pair-app\adb-pair-bridge.apk`（66,436 bytes，SHA256 `0FDA920FD21128887A0C6B53D42AD076BF5CBE67423DAB292DCA3DEA8290E28F`）
 - 源码：`D:\DSH\work\adb-pair-app`
 - PC 监听器：`D:\DSH\work\adb-pair-listener.mjs`，默认 `0.0.0.0:17893`，用 token `dsh-adb-pair-2026` 校验
 - 手机 App 流程：点「连接 DSH」→ 打开 Tailscale 并检查 VPN → 自动开启无障碍 → 打开无线调试和配对码页面 → 把 6 位码和 `ip:port` POST 给监听器 → PC 执行 `adb pair`/`adb connect`

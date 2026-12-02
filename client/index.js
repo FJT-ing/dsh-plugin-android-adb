@@ -54,6 +54,7 @@ function Workbench() {
   const [frameUrl, setFrameUrl] = React.useState('')
   const [frameAt, setFrameAt] = React.useState('')
   const [liveError, setLiveError] = React.useState('')
+  const [streamFailed, setStreamFailed] = React.useState(false)
   const [target, setTarget] = React.useState(() => { try { return localStorage.getItem('adbw-wireless-target') || '' } catch { return '' } })
   const mounted = React.useRef(true)
   const frameUrlRef = React.useRef('')
@@ -124,9 +125,11 @@ function Workbench() {
     ? allActions.filter((action) => !(action.status === 'error' && !action.device))
     : allActions).filter((action) => !action.monitor)
   const shotUrl = `/android-adb/screenshot?t=${shotToken}-${encodeURIComponent(state && state.screenshot && state.screenshot.at ? state.screenshot.at : '0')}`
+  const streamUrl = selected ? `/android-adb/stream.mjpg?serial=${encodeURIComponent(selected)}` : ''
+  const videoMode = live && !streamFailed && Boolean(streamUrl)
 
   React.useEffect(() => {
-    if (!live || !ready) return
+    if (!live || !ready || videoMode) return
     let stopped = false
     const tick = async () => {
       if (stopped || document.hidden || liveBusy.current) return
@@ -155,7 +158,7 @@ function Workbench() {
     tick()
     const timer = setInterval(tick, 300)
     return () => { stopped = true; clearInterval(timer) }
-  }, [live, ready, selected])
+  }, [live, ready, selected, videoMode])
 
   const updateTarget = (event) => {
     const value = event.target.value
@@ -166,7 +169,7 @@ function Workbench() {
   const disconnectWireless = () => perform('disconnect', { host: target.trim() })
   const autoNow = () => perform('auto', { scan: true })
   const toggleAuto = () => perform('auto', { enabled: !auto.enabled })
-  const screenSrc = live && frameUrl ? frameUrl : shotUrl
+  const screenSrc = videoMode ? streamUrl : (live && frameUrl ? frameUrl : shotUrl)
 
   return h('div', { className: 'adbw-root' },
     h('div', { className: 'adbw-head' },
@@ -187,7 +190,7 @@ function Workbench() {
         h('button', { className: 'adbw-btn', disabled: Boolean(busy) || !ready, onClick: () => perform('ui') }, busy === 'ui' ? '读屏中…' : '读屏'),
         h('button', { className: 'adbw-btn', disabled: Boolean(busy) || !ready, onClick: () => perform('key', { key: 'back' }) }, '返回'),
         h('button', { className: 'adbw-btn', disabled: Boolean(busy) || !ready, onClick: () => perform('key', { key: 'home' }) }, 'Home'),
-        h('button', { className: 'adbw-btn', onClick: () => setLive((value) => !value) }, live ? '暂停实时' : '开始实时')
+        h('button', { className: 'adbw-btn', onClick: () => { setStreamFailed(false); setLive((value) => !value) } }, live ? '暂停实时' : '开始实时')
       ),
       h('div', { className: 'adbw-row' },
         h('input', { className: 'adbw-input', value: target, onChange: updateTarget, placeholder: '无线 IP:端口，例如 192.168.1.20:5555' }),
@@ -204,15 +207,15 @@ function Workbench() {
       ),
       current ? h('div', { className: 'adbw-current' }, `正在执行：${current.label || current.tool} · ${current.device || ''}`) : null,
       h('div', { className: 'adbw-shot' },
-        live && frameAt ? h('span', { className: 'adbw-live' }, `实时 · ${formatClock(frameAt)}`) : null,
-        imgError || !state || !state.screenshot
+        live ? h('span', { className: 'adbw-live' }, videoMode ? 'H.264 实时' : (frameAt ? `实时 · ${formatClock(frameAt)}` : '连接实时画面…')) : null,
+        imgError || !state || (!state.screenshot && !videoMode)
           ? h('div', { className: 'adbw-shot-empty' }, state ? '还没有画面。点击“截屏”或开始实时。' : '连接工作台…')
           : null,
-        state && state.screenshot
+        (state && state.screenshot) || videoMode
           ? h('img', {
               src: screenSrc,
               alt: 'Android screen',
-              onError: () => setImgError(true),
+              onError: () => { if (videoMode) setStreamFailed(true); else setImgError(true) },
               onLoad: () => setImgError(false),
             })
           : null
