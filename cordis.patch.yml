@@ -1,0 +1,6 @@
+# dsh bundle layer: mount Android ADB tools and the 手机工作台 right-sidebar tab.
+- insert:
+    - id: android-adb
+      name: 'dsh-plugin-android-adb'
+      config:
+        adbPath: 'D:\DSH\work\platform-tools\adb.exe'

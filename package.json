@@ -1,0 +1,51 @@
+{
+  "name": "dsh-plugin-android-adb",
+  "version": "0.1.2",
+  "private": false,
+  "description": "Android ADB phone control and an in-DSH workbench: devices, UI tree, tap, swipe, text, keys, screenshots.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./client/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "client",
+    "cordis.patch.yml",
+    "README.md",
+    "icon.svg",
+    "companion"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "android",
+    "adb",
+    "phone",
+    "automation"
+  ],
+  "license": "MIT",
+  "icon": "icon.svg",
+  "engines": {
+    "node": ">=22"
+  },
+  "dsh": {
+    "engines": {
+      "dsh": ">=0.2.3-alpha.3 <0.4.0-0"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  }
+}
