@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-android-adb",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": false,
   "description": "Android ADB phone control and an in-DSH workbench: devices, UI tree, tap, swipe, text, keys, screenshots.",
   "type": "module",
