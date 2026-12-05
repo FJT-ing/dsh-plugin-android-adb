@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-- 插件版本：0.1.4
++ 插件版本：0.1.5
 - 已安装到 DSH Web profile（`D:\DSH\home\profiles\web`）
 - Host 工具：14 个 `phone_*` 工具
 - 工作台：会话输入框下方「手机工作台」按钮 → 右侧栏
@@ -123,7 +123,7 @@ adb shell ime enable com.android.adbkeyboard/.AdbIME
 
 - 中文等非 ASCII 输入需要手机安装并启用 ADBKeyboard（`com.android.adbkeyboard/.AdbIME`）；否则 `phone_text` 会明确报错。已启用时，`phone_text` 会临时切到 ADBKeyboard，提交后自动恢复原来的输入法，不会把手机键盘永久换掉。
 - ADB 权限很高，只在可信电脑上开启 USB 调试；不用时关闭无线调试。
-- 工作台接口一律以 `auth: 'required'` 注册（DSH 0.2.3 起路由默认就要求授权），handler 内再用 `isTrustedRequest` 拒绝非 loopback 的 Host、`sec-fetch-site: cross-site`，以及与 Host 不一致的 `Origin`。实测：无凭据 `GET /android-adb/state` 返回 401，带跨站 `Origin` 返回 403。Tailscale 代理只改写 Host/Origin，不额外暴露端口。
++ 工作台接口一律以 `auth: 'required'` 注册（DSH 0.2.3 起路由默认就要求授权），并且每个 handler 都调用 `ctx.connection.admit({ headers })` 把请求交给 DSH 宿主判定准入（0.2.2 起 `connection.admit` 取代了 `requestRejection`）；之后再叠加插件自己的 `isTrustedRequest`，拒绝非 loopback 的 Host、`sec-fetch-site: cross-site`，以及与 Host 不一致的 `Origin`。实测：无凭据 `GET /android-adb/state` 返回 401，带跨站 `Origin` 返回 403。Tailscale 代理只改写 Host/Origin，不额外暴露端口。
 - 真机上的点击、滑动、输入、截图已做端到端验证；首次连接后仍建议先跑 `phone_devices` → `phone_ui` → `phone_screenshot`。
 - 实时画面走 `/android-adb/frame`，不写截图文件、不写执行记录；手动「截屏」才会保存 PNG 并记日志。
 - 无线 ADB 若通过公网 IP 暴露 5555 端口，安全性低于 USB / 局域网 / Tailscale；不用时关闭手机无线调试或执行 `adb usb` 切回 USB。
